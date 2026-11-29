@@ -1,0 +1,23 @@
+# Variante opcional para Render pago com RAM/disco suficientes.
+# Não usar no plano Free (512 MB): o GGUF Q4_K_M sozinho tem ~1,12 GB.
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \\
+    PYTHONUNBUFFERED=1 \\
+    CEREBRO_ASGI=1 \\
+    CEREBRO_BACKEND=llama_cpp \\
+    CMAKE_ARGS="-DGGML_NATIVE=OFF" \\
+    HF_HOME=/var/data/huggingface
+
+RUN apt-get update && apt-get install -y --no-install-recommends \\
+    build-essential cmake git && \\
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY requirements-render-gguf.txt ./requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \\
+    pip install --no-cache-dir -r requirements.txt
+
+COPY cerebro.py protocolo.py ./
+EXPOSE 10000
+CMD ["sh", "-c", "exec uvicorn cerebro:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1"]

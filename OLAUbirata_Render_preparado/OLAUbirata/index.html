@@ -1,0 +1,1663 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assistente: treinamento e teste</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --papel: #eef2f5;
+            --tinta: #14213d;
+            --suave: #5b6b82;
+            --linha: #cfd8e1;
+            --verde: #2f6f5e;
+            --marca: #f2d45c;
+            --branco: #fff
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 210px 1fr;
+            background: var(--papel);
+            color: var(--tinta);
+            font: 16px/1.5 "Bricolage Grotesque", system-ui, sans-serif
+        }
+
+        nav {
+            padding: 28px 18px;
+            border-right: 1px solid var(--linha);
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        nav h1 {
+            margin: 0 0 22px;
+            font-size: 1.25rem;
+            font-weight: 800
+        }
+
+        nav button {
+            font: inherit;
+            text-align: left;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: none;
+            color: var(--suave);
+            cursor: pointer
+        }
+
+        nav button[aria-selected=true] {
+            background: var(--tinta);
+            color: var(--branco);
+            font-weight: 600
+        }
+
+        nav button:focus-visible,
+        input:focus-visible,
+        .chip:focus-visible,
+        label.drop:focus-within {
+            outline: 3px solid var(--marca);
+            outline-offset: 2px
+        }
+
+        main {
+            padding: 28px;
+            max-width: 820px;
+            width: 100%
+        }
+
+        h2 {
+            margin: 0 0 4px;
+            font-size: 1.6rem;
+            font-weight: 800
+        }
+
+        .sub {
+            margin: 0 0 22px;
+            color: var(--suave)
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        label.drop {
+            display: block;
+            padding: 34px 20px;
+            text-align: center;
+            border: 2px dashed var(--suave);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background .15s, border-color .15s
+        }
+
+        label.drop.sobre {
+            background: #e3ecdf;
+            border-color: var(--verde)
+        }
+
+        label.drop input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px
+        }
+
+        #livros {
+            list-style: none;
+            margin: 22px 0 0;
+            padding: 0;
+            display: grid;
+            gap: 8px
+        }
+
+        #livros li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--branco);
+            border-left: 8px solid var(--verde);
+            border-radius: 4px 10px 10px 4px
+        }
+
+        #livros li.erro {
+            border-left-color: #b3261e
+        }
+
+        #livros span {
+            flex: 1
+        }
+
+        #livros small {
+            color: var(--suave)
+        }
+
+        #livros .remover {
+            font: inherit;
+            font-size: .8rem;
+            padding: 2px 10px;
+            border: 1px solid var(--suave);
+            border-radius: 6px;
+            background: none;
+            color: var(--suave);
+            cursor: pointer
+        }
+
+        #livros .remover:hover {
+            color: #b3261e;
+            border-color: #b3261e
+        }
+
+        #chat,
+        #chat-pc {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 56px)
+        }
+
+        #msgs,
+        #msgs-pc {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 4px 2px 16px
+        }
+
+        .m {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            white-space: pre-wrap
+        }
+
+        .m.eu {
+            align-self: flex-end;
+            background: var(--tinta);
+            color: var(--branco);
+            border-bottom-right-radius: 4px
+        }
+
+        .m.ia {
+            align-self: flex-start;
+            background: var(--branco);
+            border-bottom-left-radius: 4px
+        }
+
+        .fontes {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px
+        }
+
+        .fontes span {
+            background: var(--marca);
+            padding: 1px 8px;
+            border-radius: 4px;
+            font-size: .8rem
+        }
+
+        .voto {
+            display: block;
+            margin-bottom: 10px;
+            font-size: .85rem;
+            color: var(--suave)
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px
+        }
+
+        .chip {
+            font: inherit;
+            font-size: .85rem;
+            padding: 6px 12px;
+            border: 1px solid var(--suave);
+            border-radius: 99px;
+            background: none;
+            color: var(--tinta);
+            cursor: pointer
+        }
+
+        .chip:hover {
+            background: var(--branco)
+        }
+
+        form {
+            display: flex;
+            gap: 8px
+        }
+
+        form input {
+            flex: 1;
+            font: inherit;
+            padding: 12px 14px;
+            border: 1px solid var(--linha);
+            border-radius: 10px;
+            background: var(--branco)
+        }
+
+        form button {
+            font: inherit;
+            font-weight: 600;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--verde);
+            color: var(--branco);
+            cursor: pointer
+        }
+
+        .linha {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 14px
+        }
+
+        .linha input {
+            flex: 1;
+            font: inherit;
+            padding: 12px 14px;
+            border: 1px solid var(--linha);
+            border-radius: 10px;
+            background: var(--branco)
+        }
+
+        .acao {
+            font: inherit;
+            font-weight: 600;
+            padding: 12px 22px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--verde);
+            color: var(--branco);
+            cursor: pointer
+        }
+
+        .acao:disabled {
+            opacity: .5;
+            cursor: wait
+        }
+
+        progress {
+            width: 100%;
+            margin-bottom: 14px
+        }
+
+        .linha {
+            flex-wrap: wrap
+        }
+
+        .linha input[type=date] {
+            flex: none
+        }
+
+        .linha select {
+            font: inherit;
+            padding: 12px;
+            border: 1px solid var(--linha);
+            border-radius: 10px;
+            background: var(--branco)
+        }
+
+        .acao.sec {
+            background: var(--tinta)
+        }
+
+        h3 {
+            margin: 26px 0 8px;
+            font-size: 1.1rem
+        }
+
+        textarea {
+            width: 100%;
+            font: .85rem/1.4 ui-monospace, Consolas, monospace;
+            padding: 12px;
+            border: 1px solid var(--linha);
+            border-radius: 10px;
+            margin-bottom: 10px
+        }
+
+        iframe {
+            width: 100%;
+            height: 420px;
+            border: 1px solid var(--linha);
+            border-radius: 10px;
+            margin-bottom: 14px
+        }
+
+        .cartoes {
+            list-style: none;
+            margin: 16px 0 0;
+            padding: 0;
+            display: grid;
+            gap: 8px
+        }
+
+        .cartoes li {
+            padding: 12px 16px;
+            background: var(--branco);
+            border-left: 8px solid var(--verde);
+            border-radius: 4px 10px 10px 4px
+        }
+
+        .cartoes li.alto {
+            border-left-color: #b3261e
+        }
+
+        .cartoes li.medio {
+            border-left-color: #c58a00
+        }
+
+        .cartoes small {
+            display: block;
+            color: var(--suave);
+            word-break: break-all
+        }
+
+        details.pasta {
+            margin: 8px 0 0 14px;
+            padding: 8px 12px;
+            background: var(--branco);
+            border: 1px solid var(--linha);
+            border-radius: 8px
+        }
+
+        details.pasta summary {
+            cursor: pointer
+        }
+
+        details.pasta small,
+        details.pasta p {
+            color: var(--suave);
+            margin: 6px 0
+        }
+
+        details.pasta .ia {
+            color: var(--tinta);
+            white-space: pre-wrap
+        }
+
+        @media(max-width:640px) {
+            body {
+                grid-template-columns: 1fr
+            }
+
+            nav {
+                flex-direction: row;
+                border-right: 0;
+                border-bottom: 1px solid var(--linha);
+                padding: 12px
+            }
+
+            nav h1 {
+                display: none
+            }
+
+            #chat,
+            #chat-pc {
+                height: calc(100vh - 140px)
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important
+            }
+        }
+
+        .vivo {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--verde);
+            margin-right: 8px;
+            animation: pulsa 1.6s infinite
+        }
+
+        .vivo.off {
+            background: #b3261e;
+            animation: none
+        }
+
+        @keyframes pulsa {
+            50% {
+                opacity: .25
+            }
+        }
+
+        #eventos li.info,
+        #eventos li.status {
+            opacity: .75
+        }
+
+        #eventos li.erro {
+            border-left: 4px solid #b3261e
+        }
+
+        nav button .n {
+            background: #b3261e;
+            color: #fff;
+            border-radius: 99px;
+            padding: 0 7px;
+            margin-left: 6px;
+            font-size: .75em
+        }
+
+        /* estúdio visual */
+        .v-cor {
+            flex: none !important;
+            width: 52px;
+            height: 44px;
+            padding: 3px !important;
+            cursor: pointer
+        }
+
+        .v-chips {
+            display: flex;
+            gap: 6px;
+            margin: 0 0 12px
+        }
+
+        .v-chips span {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid var(--linha)
+        }
+
+        #v-previa {
+            height: 560px
+        }
+
+        details.simples {
+            margin-top: 30px
+        }
+
+        details.simples summary {
+            cursor: pointer;
+            color: var(--suave);
+            font-weight: 600
+        }
+
+        .cartoes {
+            display: grid;
+            gap: 12px;
+            margin: 8px 0 16px;
+            padding: 14px;
+            border-radius: var(--c-raio, 12px);
+            background: var(--c-bg, var(--papel));
+            color: var(--c-txt, var(--tinta));
+            border: 1px solid var(--linha)
+        }
+
+        .cartao {
+            display: grid;
+            gap: 8px;
+            padding: 14px;
+            border-radius: var(--c-raio, 12px);
+            background: var(--c-sup, var(--branco))
+        }
+
+        .cartao h4 {
+            margin: 0;
+            color: var(--c-ac, var(--verde))
+        }
+
+        .cartao small {
+            color: var(--c-mudo, var(--suave))
+        }
+
+        .bar {
+            display: grid;
+            grid-template-columns: 120px 1fr 72px;
+            gap: 8px;
+            align-items: center;
+            font-size: .85rem
+        }
+
+        .bar.click {
+            cursor: pointer
+        }
+
+        .bar.click:hover span {
+            text-decoration: underline
+        }
+
+        .bar span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .bar b {
+            text-align: right;
+            font-weight: 600
+        }
+
+        .bar .trilho {
+            height: 10px;
+            border-radius: 99px;
+            overflow: hidden;
+            background: color-mix(in srgb, var(--c-txt, #000) 12%, transparent)
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            border-radius: 99px;
+            transition: width .6s;
+            background: linear-gradient(90deg, var(--c-ac, var(--verde)), var(--c-ac2, var(--marca)))
+        }
+
+        .bar i.alto {
+            background: #d64545
+        }
+
+        .caminho {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center
+        }
+
+        .caminho .seg {
+            border: 0;
+            padding: 2px 10px;
+            border-radius: 99px;
+            font: inherit;
+            font-size: .8rem;
+            color: inherit;
+            background: color-mix(in srgb, var(--c-ac, var(--verde)) 18%, transparent)
+        }
+
+        .caminho button.seg {
+            cursor: pointer
+        }
+
+        .selo {
+            display: inline-block;
+            margin: 2px 4px 2px 0;
+            padding: 2px 10px;
+            border-radius: 99px;
+            font-size: .78rem;
+            background: color-mix(in srgb, var(--c-txt, #000) 10%, transparent)
+        }
+
+        .selo.bom {
+            background: #2f6f5e33;
+            color: #2f9d7a
+        }
+
+        .selo.ruim {
+            background: #d6454533;
+            color: #d64545
+        }
+
+        .galeria {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 6px
+        }
+
+        .galeria img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: calc(var(--c-raio, 12px) / 2)
+        }
+
+        .doc {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid color-mix(in srgb, var(--c-txt, #000) 14%, transparent)
+        }
+
+        .doc p {
+            margin: 4px 0 0;
+            font-size: .8rem;
+            color: var(--c-mudo, var(--suave))
+        }
+
+        #msgs-pc .cartoes,
+        #msgs-pc .linha {
+            margin: 0
+        }
+
+        /* navegação de pastas no chat do PC */
+        #pasta-barra {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 10px;
+            padding: 8px 12px;
+            font-size: .85rem;
+            background: var(--branco);
+            border-left: 8px solid var(--verde);
+            border-radius: 4px 10px 10px 4px
+        }
+
+        #pasta-barra[hidden] {
+            display: none
+        }
+
+        #pasta-atual {
+            flex: 1 1 220px;
+            word-break: break-all
+        }
+
+        #pasta-barra .chip {
+            padding: 3px 10px
+        }
+
+        #pasta-barra .chip:disabled {
+            opacity: .4;
+            cursor: default
+        }
+
+        .pasta-lista {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 2px;
+            max-height: 280px;
+            overflow-y: auto
+        }
+
+        .pasta-lista li {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 6px 12px;
+            font-size: .88rem;
+            background: var(--branco);
+            border-radius: 8px
+        }
+
+        .pasta-lista li.dir {
+            cursor: pointer
+        }
+
+        .pasta-lista li.dir:hover {
+            background: #e4ebf1
+        }
+
+        .pasta-lista .nome {
+            flex: 1;
+            word-break: break-all
+        }
+
+        .pasta-lista small {
+            color: var(--suave);
+            white-space: nowrap
+        }
+
+        /* animação de organização: arquivos voam para as pastas do plano */
+        .cena {
+            display: grid;
+            grid-template-columns: minmax(120px, 1fr) 24px minmax(170px, 1.4fr);
+            gap: 8px;
+            padding: 10px;
+            border-radius: calc(var(--c-raio, 12px) / 1.5);
+            background: color-mix(in srgb, var(--c-txt, #000) 5%, transparent)
+        }
+
+        .cena .rot {
+            margin: 0 0 6px;
+            font-size: .78rem;
+            color: var(--c-mudo, var(--suave))
+        }
+
+        .cena .origem {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-content: flex-start
+        }
+
+        .cena .seta {
+            align-self: center;
+            text-align: center;
+            color: var(--c-mudo, var(--suave))
+        }
+
+        .cena .destinos {
+            display: grid;
+            gap: 6px;
+            align-content: start
+        }
+
+        .arq {
+            position: relative;
+            z-index: 3;
+            max-width: 130px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: .74rem;
+            color: #14213d;
+            background: hsl(var(--h) 70% 84%);
+            border: 1px solid hsl(var(--h) 45% 55%)
+        }
+
+        .arq.foi {
+            opacity: .15
+        }
+
+        .pasta-tile {
+            padding: 6px 8px;
+            border: 1.5px dashed color-mix(in srgb, var(--c-txt, #000) 35%, transparent);
+            border-radius: 8px;
+            transition: background .25s, border-color .25s
+        }
+
+        .pasta-tile.recebeu {
+            border-style: solid;
+            border-color: var(--c-ac, var(--verde));
+            background: color-mix(in srgb, var(--c-ac, var(--verde)) 16%, transparent)
+        }
+
+        .pasta-tile header {
+            display: flex;
+            gap: 6px;
+            align-items: baseline;
+            font-size: .84rem
+        }
+
+        .pasta-tile header b {
+            margin-left: auto
+        }
+
+        .pasta-tile .corpo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            min-height: 12px;
+            margin-top: 4px
+        }
+
+        .pasta-tile .pt {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            background: hsl(var(--h) 60% 55%)
+        }
+
+        .cena-acoes {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .dicas {
+            margin: 0;
+            padding-left: 18px;
+            font-size: .84rem;
+            display: grid;
+            gap: 2px
+        }
+
+        @media (max-width: 560px) {
+            .cena {
+                grid-template-columns: 1fr
+            }
+
+            .cena .seta {
+                display: none
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pasta-tile {
+                transition: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav role="tablist">
+        <h1>Assistente</h1>
+        <button role="tab" data-aba="treino" aria-selected="true">Treinamento</button>
+        <button role="tab" data-aba="teste" aria-selected="false">Teste</button>
+        <button role="tab" data-aba="gpt" aria-selected="false">Mini-GPT</button>
+        <button role="tab" data-aba="pastas" aria-selected="false">Pastas</button>
+        <button role="tab" data-aba="pc" aria-selected="false">Meu PC</button>
+        <button role="tab" data-aba="tabelas" aria-selected="false">Tabelas</button>
+    </nav>
+    <main>
+        <section id="treino">
+            <h2>Livros do assistente</h2>
+            <p class="sub">Envie PDFs. O assistente lê cada página e passa a responder com base neles.</p>
+            <label class="drop" id="drop">
+                <input type="file" id="arq" accept="application/pdf" multiple>
+                Solte os PDFs aqui ou clique para escolher
+            </label>
+            <ul id="livros"></ul>
+        </section>
+
+        <section id="teste" hidden>
+            <div id="chat">
+                <h2>Teste o assistente</h2>
+                <p class="sub">Pergunte algo sobre os livros enviados.</p>
+                <div id="msgs"></div>
+                <div class="chips" id="chips"></div>
+                <label class="voto"><input type="checkbox" id="voto"> Resposta mais confiável (3 tentativas, mais
+                    lenta)</label>
+                <form id="form">
+                    <input id="texto" placeholder="Escreva uma pergunta" autocomplete="off" required>
+                    <button>Enviar</button>
+                </form>
+            </div>
+        </section>
+        <section id="gpt" hidden>
+            <h2>Mini-GPT</h2>
+            <p class="sub">Um modelo pequeno treinado do zero com os livros enviados. Ele aprende sozinho a cada livro
+                enviado.</p>
+            <div class="linha"><button class="acao" id="treinar">Treinar agora</button><span id="status"></span></div>
+            <progress id="prog" value="0" max="1" hidden></progress>
+            <div class="linha"><input id="inicio" placeholder="Comece uma frase..." autocomplete="off"><button
+                    class="acao" id="gerar">Gerar texto</button></div>
+            <div class="m ia" id="saida" hidden></div>
+        </section>
+        <section id="pastas" hidden>
+            <h2>Pastas</h2>
+            <p class="sub">Veja o que cada pasta guarda e confira arquivos suspeitos. Nada é alterado, apagado ou
+                enviado para fora.</p>
+            <div class="linha"><input id="caminho" placeholder="Ex.: C:\Users\Prof\Documentos\Turmas"
+                    autocomplete="off"><button class="acao" id="analisar">Analisar</button><button class="acao sec"
+                    id="verificar">Verificar segurança</button></div>
+            <p id="aviso-pastas" class="sub"></p>
+            <div id="res-pastas"></div>
+
+            <h3><span class="vivo off" id="vivo"></span>Monitor em tempo real</h3>
+            <p id="mon-estado" class="sub">conectando...</p>
+            <div class="linha"><input id="mon-pasta" placeholder="Adicionar pasta para vigiar"
+                    autocomplete="off"><button class="acao sec" id="mon-add">Vigiar</button></div>
+            <div id="mon-pastas"></div>
+            <ul id="eventos" class="cartoes"></ul>
+        </section>
+
+        <section id="pc" hidden>
+            <div id="chat-pc">
+                <h2>Meu PC</h2>
+                <p class="sub">O vigia olha processos, rede e programas de inicialização sozinho, o tempo todo. Pergunte
+                    o que quiser
+                    sobre o computador ou peça para organizar, buscar e mover arquivos: tudo aqui no chat. Mudanças só
+                    acontecem depois da sua confirmação e dá para desfazer. Tudo fica na sua máquina.</p>
+                <div id="pasta-barra" hidden>
+                    <span>📂</span><b id="pasta-atual"></b>
+                    <button type="button" class="chip" id="pasta-voltar">↩ Voltar</button>
+                    <button type="button" class="chip" id="pasta-subir">↑ Subir</button>
+                </div>
+                <div id="msgs-pc"></div>
+                <div class="chips" id="chips-pc"></div>
+                <form id="form-pc">
+                    <input id="texto-pc" placeholder="Pergunte, navegue («vá para Downloads») ou peça algo com arquivos"
+                        autocomplete="off" required>
+                    <button>Enviar</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="tabelas" hidden>
+            <h2>Tabelas</h2>
+            <p class="sub">Deixe planilhas e tabelas HTML mais organizadas e bonitas.</p>
+            <h3>Estúdio visual</h3>
+            <p class="sub">Envie uma planilha (.xlsx/.csv/.html), uma imagem de referência e/ou escreva um pedido. As
+                cores viram o
+                estilo (fundo, vidro, neon, fonte, cabeçalho...). <b>Variar</b> troca o visual mantendo as cores.</p>
+            <label class="drop"><input type="file" id="v-arq" accept=".xlsx,.xlsm,.csv,.tsv,.html,.htm"><span
+                    id="v-arq-nome">Clique
+                    para escolher uma planilha ou HTML (opcional)</span></label>
+            <h3>Imagem de referência</h3>
+            <div class="linha"><input type="file" id="v-img" accept="image/*"></div>
+            <textarea id="v-prompt" rows="2"
+                placeholder="Pedido (opcional). Ex.: dashboard futurista de vendas por região. Sem arquivo, a IA cria a tabela."></textarea>
+            <div class="linha">
+                <input type="color" class="v-cor" id="v-c1" value="#6366f1" title="cor 1">
+                <input type="color" class="v-cor" id="v-c2" value="#f472b6" title="cor 2">
+                <input type="color" class="v-cor" id="v-c3" value="#22d3ee" title="cor 3">
+                <label class="sub" style="margin:0"><input type="checkbox" id="v-usar"
+                        style="flex:none;width:auto;padding:0">
+                    usar minhas cores</label>
+            </div>
+            <div class="linha">
+                <select id="v-formato">
+                    <option value="html">HTML</option>
+                    <option value="xlsx">Excel (.xlsx)</option>
+                    <option value="docx">Word (.docx)</option>
+                    <option value="pdf">PDF</option>
+                </select>
+                <select id="v-humor">
+                    <option value="">Humor: automático</option>
+                    <option value="futurista">Futurista</option>
+                    <option value="elegante">Elegante</option>
+                    <option value="ousado">Ousado</option>
+                    <option value="suave">Suave</option>
+                    <option value="retro">Retrô</option>
+                </select>
+                <select id="v-modo">
+                    <option value="">Modo: automático</option>
+                    <option value="claro">Claro</option>
+                    <option value="escuro">Escuro</option>
+                </select>
+            </div>
+            <div class="linha">
+                <button class="acao" id="v-gerar">Gerar</button>
+                <button class="acao sec" id="v-variar" disabled>Variar</button>
+                <button class="acao sec" id="v-baixar" hidden>Baixar arquivo</button>
+            </div>
+            <p id="v-msg" class="sub"></p>
+            <div class="v-chips" id="v-chips"></div>
+            <ul id="v-rel" class="cartoes"></ul>
+            <iframe id="v-previa" sandbox="allow-scripts" title="Prévia do visual" hidden></iframe>
+            <details class="simples">
+                <summary>Modo simples (temas fixos: azul, verde, grafite)</summary>
+                <h3>Excel</h3>
+                <label class="drop"><input type="file" id="xlsx" accept=".xlsx">Clique para escolher uma planilha .xlsx.
+                    Você recebe uma cópia melhorada.</label>
+                <ul id="rel-excel" class="cartoes"></ul>
+                <h3>HTML</h3>
+                <p class="sub">Cole o código de uma tabela HTML ou escolha uma planilha (.xlsx/.csv) para virar tabela.
+                </p>
+                <textarea id="cod" rows="5" placeholder="<table>...</table>"></textarea>
+                <div class="linha">
+                    <input type="file" id="arq-html" accept=".xlsx,.csv">
+                    <select id="tema">
+                        <option value="azul">Azul</option>
+                        <option value="verde">Verde</option>
+                        <option value="grafite">Grafite</option>
+                    </select>
+                    <button class="acao" id="gerar-html">Gerar tabela</button>
+                </div>
+                <p id="msg-html" class="sub"></p>
+                <iframe id="previa" sandbox title="Prévia da tabela" hidden></iframe>
+                <div class="linha" id="acoes-html" hidden><button class="acao sec" id="baixar-html">Baixar
+                        HTML</button><button class="acao sec" id="copiar-html">Copiar código</button></div>
+            </details>
+        </section>
+    </main>
+
+    <script>
+        const API = "";  // abra pelo servidor: http://localhost:8000
+        const $ = s => document.querySelector(s);
+        const PRONTOS = ["Resuma o conteúdo principal", "Quais são os conceitos-chave?", "Explique com um exemplo simples", "Faça 5 perguntas de revisão"];
+
+        const el = (tag, cls, txt) => Object.assign(document.createElement(tag), { className: cls || "", textContent: txt || "" });
+
+        document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+            document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+            ["treino", "teste", "gpt", "pastas", "pc", "tabelas"].forEach(id => $("#" + id).hidden = id !== b.dataset.aba);
+            if (b.dataset.aba === "teste") $("#texto").focus();
+            if (b.dataset.aba === "gpt") acompanhar();
+            if (b.dataset.aba === "pc") $("#texto-pc").focus();
+        });
+
+        // treinamento
+        const linha = (nome, info, estado) => {
+            const li = el("li", estado === "erro" ? "erro" : "");
+            li.append(el("span", "", nome), el("small", "", info));
+            if (estado === "ok") {
+                const x = el("button", "remover", "Remover");
+                x.onclick = async () => { await fetch(`${API}/livros/${encodeURIComponent(nome)}`, { method: "DELETE" }); li.remove(); };
+                li.append(x);
+            }
+            return li;
+        };
+
+        async function enviar(arquivo) {
+            const li = linha(arquivo.name, "lendo páginas...");
+            $("#livros").prepend(li);
+            const fd = new FormData();
+            fd.append("arquivo", arquivo);
+            try {
+                const r = await fetch(`${API}/livros`, { method: "POST", body: fd });
+                if (!r.ok) throw await r.json().catch(() => ({}));
+                const { trechos } = await r.json();
+                li.replaceWith(linha(arquivo.name, `${trechos} trechos aprendidos`, "ok"));
+            } catch (e) {
+                li.replaceWith(linha(arquivo.name, e.erro || "falhou: o servidor está rodando?", "erro"));
+            }
+        }
+
+        async function carregar() {
+            try {
+                const livros = await (await fetch(`${API}/livros`)).json();
+                $("#livros").replaceChildren(...livros.map(l => linha(l.nome, `${l.trechos} trechos aprendidos`, "ok")));
+            } catch { /* servidor offline: a lista aparece ao enviar o primeiro livro */ }
+        }
+
+        $("#arq").onchange = e => { [...e.target.files].forEach(enviar); e.target.value = ""; };
+        ["dragover", "dragleave", "drop"].forEach(ev => $("#drop").addEventListener(ev, e => {
+            e.preventDefault();
+            $("#drop").classList.toggle("sobre", ev === "dragover");
+            if (ev === "drop") [...e.dataTransfer.files].filter(f => f.type === "application/pdf").forEach(enviar);
+        }));
+
+        // teste
+        const msg = (tipo, txt) => {
+            const m = el("div", `m ${tipo}`, txt);
+            $("#msgs").append(m);
+            m.scrollIntoView({ block: "end" });
+            return m;
+        };
+
+        PRONTOS.forEach(t => {
+            const c = el("button", "chip", t);
+            c.type = "button";
+            c.onclick = () => { $("#texto").value = t; $("#texto").focus(); };
+            $("#chips").append(c);
+        });
+
+        const nova = el("button", "chip", "↺ Nova conversa");
+        nova.type = "button";
+        nova.onclick = async () => { await fetch(`${API}/chat`, { method: "DELETE" }).catch(() => { }); $("#msgs").replaceChildren(); };
+        $("#chips").append(nova);
+
+        $("#form").onsubmit = async e => {
+            e.preventDefault();
+            const mensagem = $("#texto").value.trim();
+            if (!mensagem) return;
+            $("#texto").value = "";
+            msg("eu", mensagem);
+            const m = msg("ia", $("#voto").checked ? "gerando 3 versões, pode demorar..." : "pensando...");
+            try {
+                const r = await fetch(`${API}/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagem, votos: $("#voto").checked ? 3 : 1 }) });
+                if (!r.ok) { m.textContent = `Erro do servidor (${r.status}).`; return; }
+                const leitor = r.body.getReader(), dec = new TextDecoder();
+                let buf = "", fontes = [], primeiro = true;
+                for (; ;) {
+                    const { done, value } = await leitor.read();
+                    if (done) break;
+                    buf += dec.decode(value, { stream: true });
+                    const linhas = buf.split("\n");
+                    buf = linhas.pop();
+                    for (const l of linhas) {
+                        const d = JSON.parse(l);
+                        if (d.fontes) fontes = d.fontes;
+                        if (d.erro) m.textContent = "Erro no servidor: " + d.erro;
+                        if (d.cartoes) cartoes(m, d.cartoes, d.tema);
+                        if (d.texto) {
+                            if (primeiro) { m.textContent = ""; primeiro = false; }
+                            m.textContent += d.texto;
+                            m.scrollIntoView({ block: "end" });
+                        }
+                    }
+                }
+                if (fontes.length) {
+                    const f = el("div", "fontes");
+                    f.append(...[...new Set(fontes.map(x => `${x.livro}, p. ${x.pagina}`))].map(t => el("span", "", t)));
+                    m.append(f);
+                }
+            } catch {
+                m.textContent = "Não consegui falar com o servidor. Confira se o server.py está rodando.";
+            }
+        };
+
+        // mini-gpt
+        async function status() {
+            const s = await (await fetch(`${API}/treino`)).json();
+            $("#treinar").disabled = s.rodando;
+            $("#prog").hidden = !s.rodando;
+            $("#prog").max = s.total || 1;
+            $("#prog").value = s.passo;
+            $("#status").textContent = s.erro ? "Erro: " + s.erro
+                : s.rodando ? `passo ${s.passo}/${s.total} · perda ${s.perda ?? "-"}`
+                    : s.perda != null ? `pronto · perda final ${s.perda}` : "";
+            return s.rodando;
+        }
+
+        let seguindo = false;
+        async function acompanhar() {
+            if (seguindo) return;
+            seguindo = true;
+            while (await status().catch(() => false)) await new Promise(r => setTimeout(r, 1000));
+            seguindo = false;
+        }
+
+        $("#treinar").onclick = async () => {
+            const r = await fetch(`${API}/treinar`, { method: "POST" });
+            if (!r.ok) { $("#status").textContent = (await r.json()).erro; return; }
+            acompanhar();
+        };
+
+        $("#gerar").onclick = async () => {
+            const b = $("#gerar"), o = $("#saida");
+            b.disabled = true; o.hidden = false; o.textContent = "gerando...";
+            try {
+                const r = await fetch(`${API}/gerar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ inicio: $("#inicio").value }) });
+                const d = await r.json();
+                o.textContent = d.texto ?? d.erro;
+            } catch { o.textContent = "Não consegui falar com o servidor."; }
+            b.disabled = false;
+        };
+
+        // pastas
+        const tam = n => n > 1e9 ? (n / 1e9).toFixed(1) + " GB" : n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB";
+
+        const noPasta = p => {
+            const d = el("details", "pasta"), s = el("summary");
+            s.append(el("strong", "", p.nome), el("small", "", `${p.arquivos} arquivos · ${tam(p.tamanho)} · mexido em ${p.recente || "-"}`));
+            d.append(s, el("p", "", Object.entries(p.tipos).map(([t, n]) => `${t}: ${n}`).join(" · ") || "sem arquivos"));
+            if (p.temas.length) d.append(el("p", "", "Parece guardar: " + p.temas.join(", ")));
+            const b = el("button", "chip", "Explicar com IA"), ia = el("p", "ia");
+            b.type = "button";
+            b.onclick = async () => {
+                b.disabled = true; ia.textContent = "pensando...";
+                try {
+                    const j = await (await fetch(`${API}/pastas/explicar?caminho=${encodeURIComponent(p.caminho)}`)).json();
+                    ia.textContent = j.texto ?? j.erro;
+                } catch { ia.textContent = "Não consegui falar com o servidor."; }
+                b.disabled = false;
+            };
+            d.append(b, ia, ...p.filhas.map(noPasta));
+            return d;
+        };
+
+        async function pedir(url, ok) {
+            const alvo = $("#res-pastas"), aviso = $("#aviso-pastas");
+            const c = $("#caminho").value.trim();
+            if (!c) { aviso.textContent = "Digite o caminho de uma pasta."; return; }
+            aviso.textContent = "analisando..."; alvo.replaceChildren();
+            try {
+                const r = await fetch(`${API}${url}?caminho=${encodeURIComponent(c)}`), j = await r.json();
+                if (!r.ok) throw j;
+                aviso.textContent = ""; ok(j, alvo);
+            } catch (x) { aviso.textContent = x.erro || "Falhou: o servidor está rodando?"; }
+        }
+
+        $("#analisar").onclick = () => pedir("/pastas", (j, alvo) => {
+            alvo.append(noPasta(j));
+            alvo.firstChild.open = true;
+            if (j.truncado) $("#aviso-pastas").textContent = "Pasta muito grande: a análise parou no limite de arquivos.";
+        });
+
+        $("#verificar").onclick = () => pedir("/pastas/seguranca", (j, alvo) => {
+            $("#aviso-pastas").textContent = `${j.verificados} arquivos verificados, ${j.achados.length} alertas. É uma checagem simples e não substitui o antivírus do Windows.`;
+            const ul = el("ul", "cartoes");
+            ul.append(...j.achados.map(a => {
+                const li = el("li", a.nivel);
+                li.append(el("strong", "", (a.nivel === "alto" ? "Alto risco: " : "Atenção: ") + a.motivos.join("; ")), el("small", "", a.caminho));
+                if (a.sha256) li.append(el("small", "", "SHA-256 (para consultar no virustotal.com): " + a.sha256));
+                return li;
+            }));
+            alvo.append(ul);
+        });
+
+        // tabelas
+        const baixar = (nome, dados, tipo) => {
+            const a = el("a");
+            a.href = URL.createObjectURL(new Blob([dados], { type: tipo }));
+            a.download = nome; a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        };
+
+        $("#xlsx").onchange = async e => {
+            const f = e.target.files[0]; e.target.value = "";
+            if (!f) return;
+            const ul = $("#rel-excel");
+            ul.replaceChildren(el("li", "", "melhorando " + f.name + "..."));
+            const fd = new FormData(); fd.append("arquivo", f);
+            try {
+                const r = await fetch(`${API}/tabelas/excel`, { method: "POST", body: fd }), j = await r.json();
+                if (!r.ok) throw j;
+                baixar(j.nome, Uint8Array.from(atob(j.b64), c => c.charCodeAt(0)), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                ul.replaceChildren(el("li", "", "Cópia melhorada baixada: " + j.nome), ...j.relatorio.map(t => el("li", "", t)));
+            } catch (x) { ul.replaceChildren(el("li", "alto", x.erro || "Falhou: o servidor está rodando?")); }
+        };
+
+        let ultimoHtml = "";
+        $("#gerar-html").onclick = async () => {
+            const fd = new FormData(), f = $("#arq-html").files[0];
+            if (f) fd.append("arquivo", f);
+            fd.append("codigo", $("#cod").value); fd.append("tema", $("#tema").value);
+            try {
+                const r = await fetch(`${API}/tabelas/html`, { method: "POST", body: fd }), j = await r.json();
+                if (!r.ok) throw j;
+                ultimoHtml = j.html; $("#previa").srcdoc = j.html;
+                $("#previa").hidden = $("#acoes-html").hidden = false; $("#msg-html").textContent = "";
+            } catch (x) { $("#msg-html").textContent = x.erro || "Falhou: o servidor está rodando?"; }
+        };
+        $("#baixar-html").onclick = () => baixar("tabela.html", ultimoHtml, "text/html");
+        $("#copiar-html").onclick = () => navigator.clipboard.writeText(ultimoHtml);
+
+
+        // estúdio visual (estilo gerado pela paleta: html, xlsx, docx, pdf)
+        let vUltimo = null, vVar = 0;
+        $("#v-arq").onchange = e => $("#v-arq-nome").textContent = e.target.files[0]?.name || "Clique para escolher uma planilha ou HTML (opcional)";
+        async function vGerar(manter) {
+            const fd = new FormData(), a = $("#v-arq").files[0], im = $("#v-img").files[0];
+            if (a) fd.append("arquivo", a);
+            if (im) fd.append("imagem", im);
+            fd.append("prompt", $("#v-prompt").value);
+            fd.append("formato", $("#v-formato").value);
+            fd.append("humor", manter ? (vUltimo.humor || "") : $("#v-humor").value);
+            fd.append("modo", $("#v-modo").value);
+            fd.append("variacao", vVar);
+            // "Variar" reaproveita as cores já usadas; "Gerar" usa as suas só se marcadas
+            fd.append("cores", manter ? vUltimo.cores_base.join(",") : $("#v-usar").checked ? [$("#v-c1").value, $("#v-c2").value, $("#v-c3").value].join(",") : "");
+            $("#v-gerar").disabled = $("#v-variar").disabled = true;
+            $("#v-msg").textContent = "Gerando...";
+            try {
+                const r = await fetch(`${API}/visual/gerar`, { method: "POST", body: fd }), j = await r.json();
+                if (!r.ok) throw j;
+                vUltimo = j;
+                const e = j.estilo;
+                $("#v-msg").textContent = `Modo ${e.modo} · ${e.superficie} · fundo ${e.fundo} · cabeçalho ${e.cabecalho} · linhas ${e.linhas} · ${e.fonte}`;
+                $("#v-chips").replaceChildren(...e.paleta.map(c => Object.assign(el("span"), { title: c }, { style: `background:${c}` })));
+                $("#v-rel").replaceChildren(...j.relatorio.map(t => el("li", "", t)));
+                $("#v-baixar").hidden = false;
+                $("#v-previa").hidden = !j.html;
+                if (j.html) $("#v-previa").srcdoc = j.html;
+                if (j.html && !j.nome.endsWith(".html")) $("#v-msg").textContent += j.previa_real ? " · prévia real do arquivo gerado; clique em Baixar arquivo" : " · prévia aproximada (instale o LibreOffice para ver o arquivo real); clique em Baixar arquivo";
+            } catch (x) { $("#v-msg").textContent = x.erro || "Falhou: o servidor está rodando?"; }
+            $("#v-gerar").disabled = false;
+            $("#v-variar").disabled = !vUltimo;
+        }
+        $("#v-gerar").onclick = () => { vVar = 0; vGerar(false); };
+        $("#v-variar").onclick = () => { vVar++; vGerar(true); };
+        $("#v-baixar").onclick = () => vUltimo && baixar(vUltimo.nome, Uint8Array.from(atob(vUltimo.b64), c => c.charCodeAt(0)), vUltimo.mime);
+
+
+        // monitor em tempo real (conexão única, sempre aberta; o navegador reconecta sozinho)
+        const evBox = $("#eventos"), naoVistos = { n: 0 };
+        const badge = () => {
+            const b = document.querySelector('nav button[data-aba="pastas"]');
+            b.querySelector(".n")?.remove();
+            if (naoVistos.n) b.append(el("span", "n", naoVistos.n));
+        };
+        const pintar = e => {
+            const li = el("li", e.tipo + " " + (e.nivel || ""));
+            const rot = e.tipo === "alerta" ? (e.nivel === "alto" ? "Alto risco: " : "Atenção: ") : "";
+            li.append(el("strong", "", `${e.t} · ${rot}${e.tipo === "alerta" ? e.motivos.join("; ") : e.texto}`));
+            if (e.caminho) li.append(el("small", "", e.caminho));
+            if (e.sha256) li.append(el("small", "", "SHA-256: " + e.sha256));
+            if (e.tipo === "alerta") {
+                const q = el("button", "chip", "Perguntar ao assistente"); q.type = "button";
+                q.onclick = () => perguntarPC("Explique este alerta e diga o que devo fazer: " + e.motivos.join("; "));
+                li.append(q);
+            }
+            evBox.prepend(li);
+            while (evBox.children.length > 300) evBox.lastChild.remove();
+            if (e.tipo === "alerta" && $("#pastas").hidden) { naoVistos.n++; badge(); }
+        };
+        async function monPastas() {
+            try {
+                const j = await (await fetch(`${API}/monitor`)).json();
+                $("#mon-estado").textContent = `${j.vigiados} arquivos vigiados · ${j.alertas} alertas · ClamAV: ${j.clamav} · última varredura ${j.ultimo || "-"}`;
+                $("#mon-pastas").replaceChildren(...j.pastas.map(p => {
+                    const x = el("button", "chip", "Parar: " + p); x.type = "button";
+                    x.onclick = async () => { await fetch(`${API}/monitor/pastas?caminho=${encodeURIComponent(p)}`, { method: "DELETE" }); monPastas(); };
+                    return x;
+                }));
+            } catch { }
+        }
+        $("#mon-add").onclick = async () => {
+            const c = $("#mon-pasta").value.trim(); if (!c) return;
+            const r = await fetch(`${API}/monitor/pastas`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ caminho: c }) });
+            if (!r.ok) $("#mon-estado").textContent = (await r.json()).erro; else { $("#mon-pasta").value = ""; monPastas(); }
+        };
+        const ligarMonitor = () => {
+            const es = new EventSource(`${API}/monitor/stream`);
+            es.onopen = () => $("#vivo").classList.remove("off");
+            es.onerror = () => $("#vivo").classList.add("off");
+            es.onmessage = m => pintar(JSON.parse(m.data));
+        };
+        ligarMonitor(); monPastas(); setInterval(monPastas, 5000);
+        document.querySelector('nav button[data-aba="pastas"]').addEventListener("click", () => { naoVistos.n = 0; badge(); });
+
+        // meu pc
+        const msgPC = (tipo, txt) => {
+            const m = el("div", `m ${tipo}`, txt);
+            $("#msgs-pc").append(m); m.scrollIntoView({ block: "end" });
+            return m;
+        };
+
+        // cartões gráficos do chat do pc (o servidor manda os dados, aqui só desenha)
+        const fmt = b => b > 2 ** 30 ? (b / 2 ** 30).toFixed(1) + " GB" : Math.round(b / 2 ** 20) + " MB";
+        const barra = (rotulo, pct, texto, clique) => {
+            const l = el("div", "bar" + (clique ? " click" : "")), t = el("div", "trilho"), f = el("i");
+            f.style.width = Math.min(100, Math.max(2, pct)) + "%"; if (pct > 85) f.className = "alto";
+            t.append(f); l.append(el("span", "", rotulo), t, el("b", "", texto)); l.title = rotulo;
+            if (clique) l.onclick = clique;
+            return l;
+        };
+        const caminho = (c, arquivo) => {
+            const partes = c.split(/[\\/]/).filter(Boolean), box = el("div", "caminho");
+            partes.forEach((p, i) => {
+                if (i) box.append(el("span", "", "›"));
+                const pasta = !(arquivo && i === partes.length - 1), b = el(pasta ? "button" : "span", "seg", p);
+                if (pasta) { b.type = "button"; b.onclick = () => perguntarPC(`O que tem na pasta ${partes.slice(0, i + 1).join("\\")}${i ? "" : "\\"}?`); }
+                box.append(b);
+            });
+            return box;
+        };
+        const ROTULO = { assinatura: "Assinatura", assinado_por: "Assinado por", sha256: "SHA-256", virustotal: "VirusTotal", malwarebazaar: "MalwareBazaar", defender: "Defender" };
+        const selo = (k, v) => {
+            const bom = /nenhuma ameaça|válida|não consta/i.test(v), ruim = /AMEAÇA|MALWARE|sem assinatura|NotSigned|HashMismatch|^[1-9]\d* detec/i.test(v);
+            return el("span", "selo" + (ruim ? " ruim" : bom ? " bom" : ""), `${ROTULO[k] || k}: ${k === "sha256" ? v.slice(0, 12) + "…" : v}`);
+        };
+        const perguntaApp = a => () => perguntarPC(`O que o ${a} está fazendo no meu computador? É normal?`);
+        const CARTAO = {
+            resumo: c => ["Como está o seu PC agora", [barra("CPU", c.cpu, c.cpu + "%"), barra("Memória", c.ram, c.ram + "%"), barra("Disco", c.disco, c.disco + "%"),
+            el("small", "", "Quem mais pesa na memória (clique para perguntar):"),
+            ...c.apps.map(a => barra(a.app, 100 * a.ram_mb / c.apps[0].ram_mb, fmt(a.ram_mb * 2 ** 20), perguntaApp(a.app)))]],
+            app: c => [c.app, [el("small", "", "Onde fica:"), caminho(c.exe || "?", true),
+            barra("Memória", c.ram_pct * 4, fmt(c.ram_mb * 2 ** 20)), barra("CPU", c.cpu, c.cpu + "%"),
+            el("small", "", `${c.processos} processos · ${c.conexoes.length} conexões externas` + (c.aberto_por ? ` · aberto por ${c.aberto_por}` : "")),
+            el("div", "", "", ...[]), ...Object.entries(c.verificacao || {}).filter(([, v]) => v).map(([k, v]) => selo(k, v)),
+            ...c.motivos.map(t => el("div", "selo ruim", "⚠ " + t))]],
+            pasta: c => ["Onde está e o que tem", [caminho(c.caminho), el("small", "", `${c.arquivos} arquivos · ${fmt(c.tamanho)}`),
+            ...c.filhas.map(f => barra("📁 " + f.nome, 100 * f.tamanho / c.filhas[0].tamanho, fmt(f.tamanho), () => perguntarPC(`O que tem na pasta ${f.caminho}?`))),
+            el("div", "", "", ...[]), ...Object.entries(c.tipos).map(([t, n]) => el("span", "selo", `${t}: ${n}`))]],
+            arquivos: c => ["Imagens e documentos dessa pasta", [
+                ...(c.imagens.length ? [Object.assign(el("div", "galeria"), {})] : []),
+                ...c.docs.map(d => { const x = el("div", "doc"); x.append(el("strong", "", "📄 " + d.nome), el("small", "", " " + fmt(d.tamanho)), el("p", "", d.previa || "(sem prévia)")); return x; })]],
+            inicio: c => ["Liga junto com o Windows", c.itens.map(i => el("div", "selo" + (i.incomum ? " ruim" : ""), `${i.nome} → ${i.comando}`))]
+        };
+        function cartoes(ref, lista, tema) {
+            const box = el("div", "cartoes");
+            if (tema) Object.entries({ bg: "--c-bg", sup: "--c-sup", txt: "--c-txt", mudo: "--c-mudo", accent: "--c-ac", accent2: "--c-ac2", texto_accent: "--c-tac", raio: "--c-raio" })
+                .forEach(([k, v]) => box.style.setProperty(v, k === "raio" ? tema[k] + "px" : tema[k]));
+            for (const c of lista) {
+                if (!CARTAO[c.tipo]) continue;
+                const [titulo, nos] = CARTAO[c.tipo](c), k = el("section", "cartao");
+                k.append(el("h4", "", titulo), ...nos);
+                if (c.tipo === "arquivos") c.imagens.forEach(p => {
+                    const i = el("img"); i.loading = "lazy"; i.alt = i.title = p.split(/[\\/]/).pop();
+                    i.src = `${API}/pc/miniatura?caminho=${encodeURIComponent(p)}`; k.querySelector(".galeria").append(i);
+                });
+                box.append(k);
+            }
+            ref.after(box); box.scrollIntoView({ block: "end" });
+        }
+
+        async function perguntarPC(mensagem, jaMostrada = false) {
+            document.querySelector('nav button[data-aba="pc"]').click();
+            if (!jaMostrada) msgPC("eu", mensagem);
+            const m = msgPC("ia", "olhando o computador...");
+            try {
+                const r = await fetch(`${API}/pc/chat?sessao=${SESSAO}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagem }) });
+                if (!r.ok) { m.textContent = `Erro do servidor (${r.status}).`; return; }
+                const leitor = r.body.getReader(), dec = new TextDecoder();
+                let buf = "", primeiro = true;
+                for (; ;) {
+                    const { done, value } = await leitor.read();
+                    if (done) break;
+                    buf += dec.decode(value, { stream: true });
+                    const linhas = buf.split("\n"); buf = linhas.pop();
+                    for (const d of linhas.map(l => JSON.parse(l))) {
+                        if (d.erro) m.textContent = "Erro no servidor: " + d.erro;
+                        if (d.texto) {
+                            if (primeiro) { m.textContent = ""; primeiro = false; }
+                            m.textContent += d.texto; m.scrollIntoView({ block: "end" });
+                        }
+                    }
+                }
+            } catch { m.textContent = "Não consegui falar com o servidor. Confira se o server.py está rodando."; }
+        }
+
+        $("#form-pc").onsubmit = e => {
+            e.preventDefault();
+            const v = $("#texto-pc").value.trim(); $("#texto-pc").value = "";
+            if (v) enviarPC(v);
+        };
+        ["Tem algo suspeito agora?", "Por que o PC está lento?", "Quais apps pesam mais agora?", "Quais programas ligam com o Windows?", "Organize minha pasta Downloads por tipo", "Ache arquivos duplicados em Documentos", "Desfaça a última operação", "Vá para Downloads", "O que tem aqui?", "Quanto pesa essa pasta?"].forEach(t => {
+            const c = el("button", "chip", t); c.type = "button"; c.onclick = () => enviarPC(t); $("#chips-pc").append(c);
+        });
+        const novaPC = el("button", "chip", "↺ Nova conversa"); novaPC.type = "button";
+        novaPC.onclick = async () => {
+            await fetch(`${API}/pc/chat`, { method: "DELETE" }).catch(() => { });
+            await fetch(`${API}/assistente/contexto?sessao=${SESSAO}`, { method: "DELETE" }).catch(() => { });
+            $("#msgs-pc").replaceChildren(); cmdContexto({});
+        };
+        $("#chips-pc").append(novaPC);
+
+        // comandos por prompt: o servidor interpreta, monta a prévia e só executa o plano que ele mesmo guardou
+        const cmdPost = async (url, corpo, metodo = "POST") => {
+            const r = await fetch(`${API}${url}`, { method: metodo, headers: { "Content-Type": "application/json" }, body: corpo && JSON.stringify(corpo) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(j.erro || `Erro do servidor (${r.status})`);
+            return j;
+        };
+        const cmdBotao = (txt, fn, cls = "chip") => { const b = el("button", cls, txt); b.type = "button"; b.onclick = fn; return b; };
+        const cmdTam = b => b == null ? "" : b > 2 ** 30 ? (b / 2 ** 30).toFixed(1) + " GB" : b > 2 ** 20 ? (b / 2 ** 20).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+
+        function cmdMsg(txt, cls = "ia") { return msgPC(cls, txt); }
+
+        function cmdLinhaArquivo(d, i) {
+            const li = el("li");
+            li.append(el("strong", "", i.nome), el("small", "", [i.pasta, cmdTam(i.tamanho), i.modificado, i.tipo, i.trecho].filter(Boolean).join(" · ")),
+                cmdBotao("Abrir local", () => cmdPost("/assistente/abrir", { plano_id: d.plano_id, caminho: i.caminho }).catch(e => cmdMsg("⚠ " + e.message))));
+            return li;
+        }
+
+        function cmdResultado(d) {
+            const r = d.resultado, ul = el("ul", "cartoes");
+            if (d.historico) ul.append(...d.historico.map(h => { const li = el("li"); li.append(el("strong", "", h.texto), el("small", "", h.quando)); return li; }));
+            else if (r.grupos) ul.append(...r.grupos.slice(0, 40).map(g => {
+                const li = el("li");
+                li.append(el("strong", "", `${g.arquivos.length} cópias · ${cmdTam(g.tamanho)} cada`));
+                g.arquivos.forEach(a => li.append(el("small", "", a.caminho), cmdBotao("Abrir local", () => cmdPost("/assistente/abrir", { plano_id: d.plano_id, caminho: a.caminho }).catch(e => cmdMsg("⚠ " + e.message)))));
+                return li;
+            }));
+            else ul.append(...r.itens.slice(0, 100).map(i => cmdLinhaArquivo(d, i)));
+            $("#msgs-pc").append(ul); ul.scrollIntoView({ block: "end" });
+        }
+
+        // ---- animação do plano de organização: o que a prévia (ou o resultado) diz, mostrado como arquivos indo para as pastas
+        const baseNome = c => String(c).split(/[\\/]/).filter(Boolean).pop() || String(c);
+        const dirDe = c => { const s = String(c).split(/[\\/]/); s.pop(); return s.join("\\"); };
+        const matiz = nome => { const i = String(nome).lastIndexOf("."); let h = 0; for (const ch of (i > 0 ? String(nome).slice(i + 1).toLowerCase() : "")) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+
+        function dicasPlano(p, grupos) {
+            const d = [], tot = p.total || 0;
+            if (grupos.length > 1 && tot) d.push(`A maior parte (${grupos[0].n} de ${tot}) vai para «${grupos[0].nome}».`);
+            if ((p.pastas_novas || []).length) d.push(`${p.pastas_novas.length} pasta(s) nova(s) serão criadas.`);
+            if (p.incompleto) d.push("A pasta é muito grande e a busca foi parcial: depois de confirmar, peça de novo para pegar o resto.");
+            (p.ignorados || []).slice(0, 2).forEach(x => d.push(`${x.n} item(ns) ignorado(s): ${x.motivo}.`));
+            d.push("Nada muda no disco até você clicar em «Confirmar e executar».");
+            return d.slice(0, 4);
+        }
+
+        function cenaOrganizacao(p) {
+            const itens = (p.itens || []).filter(i => i.de && i.para);
+            if (!itens.length) return null;
+            const mapa = new Map(), novas = (p.pastas_novas || []).map(n => n.toLowerCase());
+            for (const i of itens) {
+                const q = i.para === "(quarentena)", dir = q ? "(quarentena)" : dirDe(i.para);
+                if (!mapa.has(dir)) mapa.set(dir, { dir, q, nome: q ? "quarentena" : baseNome(dir), itens: [], nova: !q && novas.includes(dir.toLowerCase()) });
+                mapa.get(dir).itens.push(i);
+            }
+            let grupos = [...mapa.values()].map(g => ({ ...g, n: ((p.por_pasta || []).find(x => x.pasta === g.dir || baseNome(x.pasta) === g.nome) || {}).n ?? g.itens.length }))
+                .sort((a, b) => b.n - a.n);
+            const dicas = dicasPlano(p, grupos);
+            if (grupos.length > 6) {
+                const resto = grupos.slice(5);
+                grupos = [...grupos.slice(0, 5), { dir: "", nome: `outras ${resto.length} pastas`, itens: resto.flatMap(g => g.itens), n: resto.reduce((s, g) => s + g.n, 0), nova: false, q: false }];
+            }
+            const chips = [];
+            for (let k = 0; chips.length < 24 && grupos.some(g => g.itens[k]); k++)
+                grupos.forEach(g => { if (g.itens[k] && chips.length < 24) chips.push({ g, i: g.itens[k] }); });
+
+            const nos = el("div", ""), grade = el("div", "cena"), orig = el("div", "origem"), dest = el("div", "destinos"), tiles = new Map();
+            nos.style.display = "grid"; nos.style.gap = "8px";
+            const colO = el("div"), colD = el("div");
+            colO.append(el("p", "rot", `Agora · ${chips.length < itens.length ? `mostrando ${chips.length} de ${p.total || itens.length}` : `${chips.length} arquivo(s)`}`), orig);
+            colD.append(el("p", "rot", "Depois"), dest);
+            grupos.forEach(g => {
+                const t = el("div", "pasta-tile"), h = el("header"), corpo = el("div", "corpo");
+                h.append(el("span", "", g.q ? "🛡" : "📁"), el("span", "", g.nome));
+                if (g.nova) h.append(el("small", "selo", "nova"));
+                h.append(el("b", "", String(g.n)));
+                t.append(h, corpo); t.title = g.dir || g.nome; dest.append(t); tiles.set(g, { t, corpo });
+            });
+            const els = chips.map(c => {
+                const a = el("span", "arq", baseNome(c.i.de)); a.style.setProperty("--h", matiz(c.i.de)); a.title = c.i.de; orig.append(a); return a;
+            });
+            grade.append(colO, el("div", "seta", "➜"), colD);
+
+            const reduzido = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const pt = (corpo, nome) => { const d = el("span", "pt"); d.style.setProperty("--h", matiz(nome)); corpo.append(d); };
+            let tocando = null;
+            const zerar = () => { els.forEach(e => e.classList.remove("foi")); tiles.forEach(x => { x.corpo.replaceChildren(); x.t.classList.remove("recebeu"); }); };
+            const tocar = () => {
+                if (tocando) return tocando;
+                zerar();
+                btn.disabled = true;
+                const fim = () => { btn.disabled = false; btn.textContent = "↺ Ver de novo"; tocando = null; };
+                if (reduzido()) {
+                    els.forEach((e, n) => { e.classList.add("foi"); const x = tiles.get(chips[n].g); x.t.classList.add("recebeu"); pt(x.corpo, chips[n].i.de); });
+                    fim(); return Promise.resolve();
+                }
+                const passo = Math.min(70, 1800 / Math.max(1, chips.length));
+                const medidas = els.map((e, n) => { const a = e.getBoundingClientRect(), b = tiles.get(chips[n].g).corpo.getBoundingClientRect(); return [b.left + b.width / 2 - (a.left + a.width / 2), b.top + b.height / 2 - (a.top + a.height / 2)]; });
+                tocando = Promise.all(els.map((e, n) => new Promise(ok => {
+                    const x = tiles.get(chips[n].g), [dx, dy] = medidas[n];
+                    const an = e.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(.35)`, opacity: .9 }],
+                        { duration: 650, delay: n * passo, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
+                    an.onfinish = () => {
+                        an.cancel(); e.classList.add("foi"); x.t.classList.add("recebeu"); pt(x.corpo, chips[n].i.de);
+                        x.t.animate([{ transform: "scale(1.03)" }, { transform: "none" }], 180); ok();
+                    };
+                    an.oncancel = ok;
+                }))).then(fim);
+                return tocando;
+            };
+            const btn = cmdBotao("▶ Ver como fica", () => tocar());
+            const acoes = el("div", "cena-acoes"); acoes.append(btn, el("small", "", "Só uma ilustração: nada foi movido."));
+            const ul = el("ul", "dicas"); dicas.forEach(t => ul.append(el("li", "", t)));
+            nos.append(grade, acoes, ul);
+            return { nos, tocar };
+        }
+
+        function cmdPrevia(d) {
+            const p = d.previa, box = el("div", "cartoes"), k = el("section", "cartao");
+            k.append(el("h4", "", `${p.total} item(ns)${p.tamanho_total ? " · " + p.tamanho_total : ""}`));
+            p.avisos.forEach(a => k.append(el("div", "selo ruim", "⚠ " + a)));
+            if (p.incompleto) k.append(el("div", "selo ruim", "⚠ Busca parcial: pasta muito grande"));
+            if (p.pastas_novas.length) k.append(el("small", "", "Pastas novas: " + p.pastas_novas.join(" · ")));
+            p.por_pasta.forEach(x => k.append(el("div", "selo", `→ ${x.pasta} (${x.n})`)));
+            if (p.itens.length) {
+                const det = el("details"); det.append(el("summary", "", `Ver os ${Math.min(p.itens.length, 200)} primeiros`));
+                p.itens.forEach(i => det.append(el("small", "", `${i.de} → ${i.para}`), el("br")));
+                k.append(det);
+            }
+            if (p.ignorados.length) k.append(el("small", "", "Ignorados: " + p.ignorados.map(x => `${x.n} ${x.motivo}`).join("; ")));
+            const cena = cenaOrganizacao(p); if (cena) k.querySelector("h4").after(cena.nos);
+            box.append(k); $("#msgs-pc").append(box);
+
+            const forte = d.nivel >= 2, linha = el("div", "linha"), ok = el("input"), exe = cmdBotao("Confirmar e executar", async () => {
+                exe.disabled = true;
+                try { const r = await cmdPost("/assistente/executar", { plano_id: d.plano_id, confirmar: true, confirmar_forte: ok.checked }); if (cena && !(r.falhas || []).length) { cena.nos.querySelector(".cena-acoes small").textContent = "Feito de verdade: os arquivos já estão nas pastas."; await cena.tocar(); } cmdFeito(r); }
+                catch (e) { cmdMsg("⚠ " + e.message); }
+                linha.remove();
+            }, "acao");
+            ok.type = "checkbox";
+            if (forte) { exe.disabled = true; ok.onchange = () => exe.disabled = !ok.checked; }
+            linha.append(exe, cmdBotao("Cancelar", () => { cmdPost(`/assistente/plano/${d.plano_id}`, null, "DELETE").catch(() => { }); box.remove(); linha.remove(); cmdMsg("Cancelado. Nada foi alterado."); }, "acao sec"));
+            if (forte) { const l = el("label", "sub", " Li a prévia e confirmo"); l.prepend(ok); l.style.margin = "0"; linha.append(l); }
+            box.dataset.plano = linha.dataset.plano = d.plano_id;
+            $("#msgs-pc").append(linha); linha.scrollIntoView({ block: "end" });
+        }
+
+        function cmdFeito(r) {
+            const m = cmdMsg("✅ " + r.texto);
+            (r.falhas || []).slice(0, 10).forEach(f => m.append(el("div", "selo ruim", `${f.caminho || ""} ${f.erro}`)));
+            if (r.pode_desfazer) m.append(el("br"), cmdBotao("↺ Desfazer", () => cmdDesfazer(r.id)));
+        }
+
+        async function cmdDesfazer(id) {
+            try { cmdMsg("↺ " + (await cmdPost("/assistente/desfazer", { id, confirmar: true })).texto); }
+            catch (e) { cmdMsg("⚠ " + e.message); }
+        }
+
+        // memória da conversa: o servidor lembra a pasta atual, o último pedido e as prévias pendentes (por sessão)
+        const SESSAO = (() => { try { return localStorage.abbaSessao || (localStorage.abbaSessao = crypto.randomUUID()); } catch { return "padrao"; } })();
+
+        function cmdContexto(c) {
+            $("#pasta-barra").hidden = !c.pasta_atual;
+            $("#pasta-atual").textContent = c.pasta_atual || "";
+            $("#pasta-voltar").disabled = !c.pode_voltar;
+        }
+        $("#pasta-voltar").onclick = () => enviarPC("volte");
+        $("#pasta-subir").onclick = () => enviarPC("suba uma pasta");
+
+        function cmdNavegacao(d) {
+            cmdMsg((d.ok ? "" : "⚠ ") + d.resumo);
+            const itens = (d.dados && d.dados.itens) || [];
+            if (!itens.length) return;
+            const ul = el("ul", "pasta-lista");
+            itens.slice(0, 100).forEach(i => {
+                const pasta = i.tipo === "pasta", li = el("li", pasta ? "dir" : "");
+                li.append(el("span", "", pasta ? "📁" : i.tipo === "link" ? "🔗" : "📄"), el("span", "nome", i.nome),
+                    el("small", "", [pasta ? "" : cmdTam(i.tamanho), i.modificado].filter(Boolean).join(" · ")));
+                if (pasta) li.onclick = () => enviarPC(`vá para "${i.caminho}"`);
+                ul.append(li);
+            });
+            const mais = (d.dados.correspondentes || itens.length) - Math.min(itens.length, 100);
+            if (mais > 0) ul.append(el("li", "", `… e mais ${mais} item(ns)`));
+            $("#msgs-pc").append(ul); ul.scrollIntoView({ block: "end" });
+        }
+
+        function cmdDuvida(d) {
+            const m = cmdMsg(d.mensagem);
+            (d.opcoes || []).forEach(o => m.append(el("br"), cmdBotao(o, () => enviarPC(`vá para "${o}"`))));
+        }
+
+        function cmdRender(d, texto) {
+            (d.cancelados || []).forEach(id => document.querySelectorAll(`[data-plano="${id}"]`).forEach(x => x.remove()));
+            if (d.tipo === "varios") return d.partes.forEach(p => cmdRender(p, texto));
+            if (d.tipo === "duvida") return d.generico ? perguntarPC(texto, true) : cmdDuvida(d);  // genérico: não é sobre arquivos, segue como conversa
+            if (d.tipo === "navegacao") return cmdNavegacao(d);
+            if (d.tipo === "info") return cmdMsg(d.resumo);
+            if (d.tipo === "resultado") { cmdMsg(d.resumo); return cmdResultado(d); }
+            cmdMsg(d.resumo + `\nPrévia válida por ${d.validade_min} min. Nada foi alterado ainda.`); cmdPrevia(d);
+        }
+
+        // um só campo: navegação e pedidos de arquivos (regras do servidor, instantâneo) ou conversa sobre o PC
+        async function enviarPC(texto) {
+            document.querySelector('nav button[data-aba="pc"]').click();
+            msgPC("eu", texto);
+            const espera = msgPC("ia", "entendendo o pedido...");
+            let d = null, falha = null;
+            try { d = await cmdPost(`/assistente/pedido?so_regras=1&sessao=${SESSAO}`, { mensagem: texto }); }
+            catch (e) { falha = e; }
+            espera.remove();
+            if (falha) { cmdMsg("⚠ " + falha.message); return; }
+            if (d.contexto) cmdContexto(d.contexto);
+            cmdRender(d, texto);
+        }
+
+        fetch(`${API}/assistente/contexto?sessao=${SESSAO}`).then(r => r.json()).then(c => cmdContexto(c.resumo || {})).catch(() => { });
+
+        carregar();
+        acompanhar();
+    </script>
+</body>
+
+</html>

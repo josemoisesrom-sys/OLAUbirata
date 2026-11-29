@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: olaubirata-cerebro
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: CEREBRO_BACKEND
+        value: eco
+      - key: CEREBRO_TOKENS
+        sync: false
+      - key: CEREBRO_LIMITE_POR_MIN
+        value: "30"
+      - key: HF_TOKEN
+        sync: false
+      - key: CEREBRO_MODELO_API
+        value: Qwen/Qwen2.5-7B-Instruct

@@ -1,0 +1,14 @@
+{
+  "versao": 1,
+  "cerebro": {
+    "url": "https://SEU-SERVICO.onrender.com",
+    "token": "",
+    "hf_token": "",
+    "autorizado": false,
+    "timeout_s": 45,
+    "tentativas": 2
+  },
+  "privacidade": {
+    "enviar_conteudo": "nunca"
+  }
+}
